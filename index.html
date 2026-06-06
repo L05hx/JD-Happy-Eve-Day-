@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>生日快乐🎂</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #05050f;
+      overflow-x: hidden;
+    }
+
+    /* ============ LOADING SCREEN ============ */
+    #loading {
+      position: fixed; inset: 0;
+      background: linear-gradient(160deg, #0d1b2a 0%, #1b2838 60%, #0a0f1e 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease;
+    }
+    #loading .big-emoji { font-size: 80px; animation: bounce 1.2s ease-in-out infinite; }
+    #loading .load-title {
+      color: #fff;
+      font-size: 20px;
+      margin-top: 28px;
+      letter-spacing: 3px;
+      opacity: 0.9;
+    }
+    #loading .load-hint {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 10px;
+      letter-spacing: 2px;
+    }
+    #start-btn {
+      margin-top: 40px;
+      padding: 15px 52px;
+      background: linear-gradient(135deg, #ff6b6b, #ffd54f);
+      color: #1a1a2e;
+      border: none;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(255,107,107,0.4);
+      animation: pulse 2s infinite;
+    }
+    #start-btn:active { transform: scale(0.96); }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-16px) rotate(5deg); }
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 4px 24px rgba(255,107,107,0.4); }
+      50% { box-shadow: 0 4px 40px rgba(255,213,79,0.7); }
+    }
+
+    /* ============ MAIN PAGE ============ */
+    #main {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      background: #05050f;
+      position: relative;
+    }
+    #main.show { display: flex; }
+
+    /* 烟花画布 */
+    #firework-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 音乐悬浮按钮 */
+    #music-btn {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ffd54f);
+      color: white; border: none;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(255,107,107,0.5);
+      display: none;
+      align-items: center; justify-content: center;
+      animation: btnPulse 2s infinite;
+    }
+    #music-btn.visible { display: flex; }
+    #music-btn:active { transform: scale(0.93); }
+    @keyframes btnPulse {
+      0%,100% { box-shadow: 0 4px 20px rgba(255,107,107,0.5); }
+      50% { box-shadow: 0 4px 32px rgba(255,213,79,0.7); }
+    }
+
+    /* 内容层 */
+    .content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 90px 24px 120px;
+    }
+
+    /* 标题区 */
+    .hero {
+      margin-bottom: 48px;
+    }
+    .hero h1 {
+      font-size: 46px;
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 5px;
+      text-shadow: 0 0 40px rgba(255,213,79,0.6), 0 0 80px rgba(255,107,107,0.3);
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+    .hero h1 .name {
+      color: #ffd54f;
+      text-shadow: 0 0 30px rgba(255,213,79,0.8);
+      display: block;
+      font-size: 52px;
+    }
+    .hero .subtitle {
+      font-size: 16px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 3px;
+      margin-top: 8px;
+    }
+    .date-badge {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 7px 22px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.6);
+      border-radius: 50px;
+      font-size: 13px;
+      letter-spacing: 2px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* 雅思摇分游戏 */
+    #ielts-section {
+      margin: 0 16px 40px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 24px;
+      padding: 30px 20px;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .ielts-title {
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+    }
+    .ielts-sub {
+      color: rgba(255,255,255,0.45);
+      font-size: 13px;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+    }
+    .ielts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+    .ielts-btn {
+      position: relative;
+      padding: 20px 14px 16px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1.5px solid rgba(255,213,79,0.25);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      text-align: center;
+    }
+    .ielts-btn:hover {
+      transform: scale(1.05);
+      border-color: rgba(255,213,79,0.55);
+      box-shadow: 0 0 22px rgba(255,213,79,0.25);
+    }
+    .ielts-btn:active { transform: scale(0.95); }
+    .ielts-btn.rolling {
+      animation: shake 0.18s ease-in-out infinite;
+      border-color: rgba(255,107,107,0.6);
+      box-shadow: 0 0 20px rgba(255,107,107,0.3);
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-5px) rotate(-2.5deg); }
+      75% { transform: translateX(5px) rotate(2.5deg); }
+    }
+    .ielts-btn.rolled {
+      cursor: default;
+      border-color: rgba(100,220,120,0.45);
+      background: linear-gradient(135deg, rgba(100,220,120,0.08), rgba(100,220,120,0.03));
+    }
+    .ielts-btn.rolled:hover { transform: scale(1); }
+    .ielts-icon {
+      font-size: 30px;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+    .ielts-btn.rolling .ielts-icon {
+      animation: iconBounce 0.18s ease-in-out infinite;
+    }
+    @keyframes iconBounce {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    .ielts-label {
+      color: rgba(255,255,255,0.7);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .ielts-score {
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffd54f;
+      text-shadow: 0 0 14px rgba(255,213,79,0.6);
+      letter-spacing: 1px;
+      min-height: 38px;
+      line-height: 1;
+    }
+    .ielts-score.revealed {
+      animation: scoreReveal 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes scoreReveal {
+      0% { transform: scale(0.3); opacity: 0; }
+      70% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .ielts-rolling-num {
+      font-size: 30px;
+      font-weight: 700;
+      color: rgba(255,107,107,0.9);
+      text-shadow: 0 0 10px rgba(255,107,107,0.5);
+      min-height: 38px;
+      line-height: 1;
+      display: none;
+    }
+    .ielts-btn.rolling .ielts-score { display: none; }
+    .ielts-btn.rolling .ielts-rolling-num { display: block; }
+    .ielts-total {
+      margin-top: 20px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(255,213,79,0.12), rgba(255,107,107,0.08));
+      border-radius: 14px;
+      border: 1px solid rgba(255,213,79,0.2);
+    }
+    .ielts-total-label {
+      color: rgba(255,255,255,0.5);
+      font-size: 12px;
+      margin-bottom: 4px;
+      letter-spacing: 2px;
+    }
+    .ielts-total-score {
+      color: #ffd54f;
+      font-size: 30px;
+      font-weight: 700;
+      text-shadow: 0 0 20px rgba(255,213,79,0.5);
+    }
+
+    /* 页脚 */
+    footer {
+      text-align: center;
+      padding: 20px 16px 60px;
+      color: rgba(255,255,255,0.25);
+      font-size: 13px;
+      position: relative;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="big-emoji">🎂</div>
+  <p class="load-title">给你准备了一个惊喜</p>
+  <p class="load-hint">点击下方按钮开启</p>
+  <button id="start-btn" onclick="startPage()">开启惊喜</button>
+</div>
+
+<button id="music-btn" onclick="toggleMusic()">▶</button>
+
+<div id="main">
+  <canvas id="firework-canvas"></canvas>
+
+  <div class="content">
+    <div class="hero">
+      <h1>生日快乐 🎉<span class="name">金典</span></h1>
+      <p class="subtitle">愿这一天，所有美好都与你相遇</p>
+      <div class="date-badge" id="todayDate"></div>
+    </div>
+
+    <!-- 雅思摇分游戏 -->
+    <div id="ielts-section">
+      <div class="ielts-title">🎲 雅思摇分</div>
+      <div class="ielts-sub">点击按钮，见证你的雅思成绩</div>
+      <div class="ielts-grid">
+        <button class="ielts-btn" id="btn-speaking" onclick="rollScore(this,'speaking')">
+          <div class="ielts-icon">🗣</div>
+          <div class="ielts-label">口语</div>
+          <div class="ielts-score" id="score-speaking">—</div>
+          <div class="ielts-rolling-num" id="roll-speaking">8</div>
+        </button>
+        <button class="ielts-btn" id="btn-listening" onclick="rollScore(this,'listening')">
+          <div class="ielts-icon">👂</div>
+          <div class="ielts-label">听力</div>
+          <div class="ielts-score" id="score-listening">—</div>
+          <div class="ielts-rolling-num" id="roll-listening">8</div>
+        </button>
+        <button class="ielts-btn" id="btn-reading" onclick="rollScore(this,'reading')">
+          <div class="ielts-icon">📖</div>
+          <div class="ielts-label">阅读</div>
+          <div class="ielts-score" id="score-reading">—</div>
+          <div class="ielts-rolling-num" id="roll-reading">8</div>
+        </button>
+        <button class="ielts-btn" id="btn-writing" onclick="rollScore(this,'writing')">
+          <div class="ielts-icon">✍</div>
+          <div class="ielts-label">写作</div>
+          <div class="ielts-score" id="score-writing">—</div>
+          <div class="ielts-rolling-num" id="roll-writing">8</div>
+        </button>
+      </div>
+      <div class="ielts-total">
+        <div class="ielts-total-label">平均分</div>
+        <div class="ielts-total-score" id="total-score">—</div>
+      </div>
+    </div>
+  </div>
+
+  <footer><p>出国顺利！✈️</p></footer>
+</div>
+
+<audio id="bgm" loop>
+  <source src="YOUR_MUSIC_URL_HERE.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// 日期
+document.getElementById('todayDate').textContent =
+  new Date().toLocaleDateString('zh-CN', {year:'numeric',month:'2-digit',day:'2-digit'})
+  .replace(/\//g,' · ');
+
+// ====== 启动页 ======
+function startPage() {
+  var bgm = document.getElementById('bgm');
+  bgm.play().then(function(){isPlaying=true;updateMusicUI();}).catch(function(){});
+  var loading = document.getElementById('loading');
+  loading.style.opacity = '0';
+  setTimeout(function(){
+    loading.style.display = 'none';
+    document.getElementById('main').classList.add('show');
+    document.getElementById('music-btn').classList.add('visible');
+    initFireworks();
+  }, 800);
+}
+
+// ====== 音乐 ======
+var isPlaying = false;
+function toggleMusic(){
+  var bgm = document.getElementById('bgm');
+  if(isPlaying){ bgm.pause(); isPlaying=false; }
+  else { bgm.play(); isPlaying=true; }
+  updateMusicUI();
+}
+function updateMusicUI(){
+  document.getElementById('music-btn').textContent = isPlaying ? '⏸' : '▶';
+}
+
+// ====================================================
+// 烟花系统 v3 — 超细腻多彩粒子 · 丰富物理 · 层次光晕
+// ====================================================
+var fwCanvas, fwCtx;
+var rockets = [];
+var explosions = [];
+var fwStars = [];
+var floatParticles = []; // 常驻漂浮微光粒子
+var lastRocketTime = 0;
+var rocketInterval = 2600;
+var bdTextTriggered = false;
+var totalLaunched = 0;
+var frameCount = 0;
+
+// ── 颜色主题：每朵烟花用一组渐变色 ──
+var COLOR_THEMES = [
+  [[255,255,180], [255,160,60],  [255,60,60]],   // 红金
+  [[255,255,200], [120,220,255], [40,100,255]],   // 蓝白
+  [[255,255,200], [180,255,120], [60,200,80]],    // 绿白
+  [[255,220,255], [220,100,255], [120,0,200]],    // 紫粉
+  [[255,255,200], [255,200,80],  [200,120,20]],   // 金橙
+  [[200,255,255], [60,220,220],  [0,160,180]],    // 青白
+  [[255,200,220], [255,100,160], [200,20,100]],   // 粉红
+  [[220,255,220], [100,255,150], [0,180,100]],    // 薄荷
+  [[255,240,200], [255,180,100], [255,100,50]],   // 日落橙
+  [[230,200,255], [160,80,255],  [80,0,200]],     // 深紫
+  [[255,255,255], [200,240,255], [150,200,255]],  // 纯白冰蓝
+  [[255,255,150], [255,220,0],   [255,150,0]],    // 纯金
+];
+
+function themeColor(theme, t) {
+  if(t < 0.5) {
+    var f = t * 2;
+    return [
+      Math.round(theme[0][0]*(1-f) + theme[1][0]*f),
+      Math.round(theme[0][1]*(1-f) + theme[1][1]*f),
+      Math.round(theme[0][2]*(1-f) + theme[1][2]*f)
+    ];
+  } else {
+    var f2 = (t-0.5)*2;
+    return [
+      Math.round(theme[1][0]*(1-f2) + theme[2][0]*f2),
+      Math.round(theme[1][1]*(1-f2) + theme[2][1]*f2),
+      Math.round(theme[1][2]*(1-f2) + theme[2][2]*f2)
+    ];
+  }
+}
+
+// 随机混合两主题颜色，t=0~1
+function blendThemeColor(themeA, themeB, t) {
+  var cA = themeColor(themeA, t);
+  var cB = themeColor(themeB, t);
+  var mix = Math.random();
+  return [
+    Math.round(cA[0]*mix + cB[0]*(1-mix)),
+    Math.round(cA[1]*mix + cB[1]*(1-mix)),
+    Math.round(cA[2]*mix + cB[2]*(1-mix))
+  ];
+}
+
+// 生日快乐点阵
+var CHAR_MAPS = {
+  '生': [[0,0,1,0,0],[1,1,1,1,1],[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[0,1,0,1,0],[1,1,0,1,1]],
+  '日': [[0,1,1,1,0],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[0,1,1,1,0]],
+  '快': [[1,0,1,0,1],[1,0,1,1,0],[1,1,1,0,1],[0,0,1,0,0],[0,1,1,1,0],[1,0,1,0,1],[0,0,1,0,0]],
+  '乐': [[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[0,0,1,0,0],[0,1,1,1,0],[1,0,1,0,1],[0,1,0,1,0]]
+};
+
+function initFireworks() {
+  fwCanvas = document.getElementById('firework-canvas');
+  fwCtx = fwCanvas.getContext('2d');
+  resizeFwCanvas();
+  window.addEventListener('resize', resizeFwCanvas);
+  initFwStars();
+  initFloatParticles();
+  requestAnimationFrame(fwLoop);
+}
+
+function resizeFwCanvas() {
+  fwCanvas.width = window.innerWidth;
+  fwCanvas.height = window.innerHeight;
+  initFwStars();
+}
+
+function initFwStars() {
+  fwStars = [];
+  var n = Math.floor((fwCanvas.width * fwCanvas.height) / 3000);
+  for(var i = 0; i < n; i++) {
+    var isColored = Math.random() < 0.2;
+    fwStars.push({
+      x: Math.random() * fwCanvas.width,
+      y: Math.random() * fwCanvas.height,
+      r: Math.random() * 1.6 + 0.2,
+      a: Math.random() * 0.7 + 0.1,
+      da: (Math.random() * 0.018 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
+      color: isColored ? hslToRgb(Math.random()*360, 80, 70) : null
+    });
+  }
+}
+
+// 漂浮微光背景粒子
+function initFloatParticles() {
+  floatParticles = [];
+  var n = 60;
+  for(var i = 0; i < n; i++) {
+    spawnFloatParticle(true);
+  }
+}
+
+function spawnFloatParticle(init) {
+  var hue = Math.random() * 360;
+  floatParticles.push({
+    x: Math.random() * fwCanvas.width,
+    y: init ? Math.random() * fwCanvas.height : fwCanvas.height + 5,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: -(0.3 + Math.random() * 0.5),
+    r: 0.5 + Math.random() * 1.5,
+    a: 0,
+    maxA: 0.2 + Math.random() * 0.35,
+    color: hslToRgb(hue, 90, 70),
+    life: 1,
+    fadingIn: true
+  });
+}
+
+// ── 发射火箭 ──
+function launchRocket(isText) {
+  var theme = COLOR_THEMES[Math.floor(Math.random() * COLOR_THEMES.length)];
+  var x = fwCanvas.width * (0.1 + Math.random() * 0.8);
+  var targetY = fwCanvas.height * (0.08 + Math.random() * 0.35);
+  var speed = 12 + Math.random() * 6;
+
+  rockets.push({
+    x: x,
+    y: fwCanvas.height + 8,
+    targetY: targetY,
+    vx: (Math.random() - 0.5) * 2.5,
+    vy: -speed,
+    theme: theme,
+    trail: [],
+    isText: isText || false,
+    dead: false,
+    sparkTimer: 0
+  });
+}
+
+function explodeFirework(rocket) {
+  var cx = rocket.x, cy = rocket.y;
+  if(rocket.isText) {
+    spawnTextExplosion(cx, cy);
+    spawnRainbowRing(cx, cy);
+    spawnBurstFlash(cx, cy); // 额外白色闪光
+  } else {
+    var type = Math.floor(Math.random() * 7);
+    switch(type) {
+      case 0: spawnPeonyExplosion(cx, cy, rocket.theme); break;
+      case 1: spawnChrysanthemumExplosion(cx, cy, rocket.theme); break;
+      case 2: spawnDoubleRingExplosion(cx, cy, rocket.theme); break;
+      case 3: spawnWillowExplosion(cx, cy, rocket.theme); break;
+      case 4: spawnStarburstExplosion(cx, cy, rocket.theme); break;
+      case 5: spawnCoralExplosion(cx, cy, rocket.theme); break;
+      case 6: spawnSpiralingExplosion(cx, cy, rocket.theme); break;
+    }
+  }
+}
+
+// ── 爆炸闪光 (center flash) ──
+function spawnBurstFlash(cx, cy) {
+  var particles = [];
+  for(var i = 0; i < 40; i++) {
+    var angle = Math.random() * Math.PI * 2;
+    var s = 0.3 + Math.random() * 2;
+    var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, [255,255,240], 1);
+    p.size = 3 + Math.random()*3;
+    p.decay = 0.04 + Math.random()*0.04;
+    p.gravity = 0;
+    particles.push(p);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 牡丹型：密集球形 + 碎星 + 外层亮闪 ──
+function spawnPeonyExplosion(cx, cy, theme) {
+  var particles = [];
+  var count = 160 + Math.floor(Math.random() * 60);
+  var baseSpeed = 3.5 + Math.random() * 2.5;
+  var themeB = COLOR_THEMES[Math.floor(Math.random() * COLOR_THEMES.length)];
+
+  for(var i = 0; i < count; i++) {
+    var angle = (i / count) * Math.PI * 2 + Math.random() * 0.12;
+    var t = i / count;
+    // 双主题混色，更炫彩
+    var color = Math.random() < 0.5 ? themeColor(theme, t) : blendThemeColor(theme, themeB, t);
+    var s = baseSpeed * (0.6 + Math.random() * 0.8);
+    var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 0);
+    // 少量螺旋wobble
+    p.wobble = (Math.random()-0.5) * 0.06;
+    p.rotSpeed = (Math.random()-0.5) * 0.02;
+    particles.push(p);
+  }
+  // 碎星内层
+  for(var j = 0; j < 50; j++) {
+    var angle2 = Math.random() * Math.PI * 2;
+    var s2 = 0.8 + Math.random() * 2.5;
+    var color2 = themeColor(theme, Math.random());
+    var p2 = newParticle(cx, cy, Math.cos(angle2)*s2, Math.sin(angle2)*s2, color2, 1);
+    p2.size = 1 + Math.random()*2;
+    particles.push(p2);
+  }
+  // 外层发射亮点（快速消散）
+  for(var k = 0; k < 30; k++) {
+    var angle3 = Math.random() * Math.PI * 2;
+    var s3 = baseSpeed * 1.4 + Math.random() * 2;
+    var c3 = themeColor(theme, 0.05);
+    c3[0] = Math.min(255, c3[0] + 60);
+    c3[1] = Math.min(255, c3[1] + 60);
+    c3[2] = Math.min(255, c3[2] + 60);
+    var p3 = newParticle(cx, cy, Math.cos(angle3)*s3, Math.sin(angle3)*s3, c3, 1);
+    p3.size = 1.5;
+    p3.decay = 0.025;
+    particles.push(p3);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 菊花型：长条粒子+弯曲下落+闪烁 ──
+function spawnChrysanthemumExplosion(cx, cy, theme) {
+  var particles = [];
+  var count = 130;
+  var baseSpeed = 4.5 + Math.random() * 2.5;
+  for(var i = 0; i < count; i++) {
+    var angle = (i / count) * Math.PI * 2;
+    var t = i / count;
+    var color = themeColor(theme, t);
+    var s = baseSpeed * (0.8 + Math.random() * 0.4);
+    var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 0);
+    p.size = 2 + Math.random() * 1.5;
+    p.decay = 0.007 + Math.random() * 0.007;
+    p.gravity = 0.04 + Math.random() * 0.06;
+    p.shimmer = Math.random() < 0.5;
+    p.shimmerPhase = Math.random() * Math.PI * 2;
+    // 末端小火花子粒子
+    p.childSpawn = Math.random() < 0.25;
+    p.childTimer = 20 + Math.floor(Math.random()*20);
+    particles.push(p);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 双环型：三环 + 中心爆发 ──
+function spawnDoubleRingExplosion(cx, cy, theme) {
+  var particles = [];
+  var themeB = COLOR_THEMES[Math.floor(Math.random() * COLOR_THEMES.length)];
+  var themeC = COLOR_THEMES[Math.floor(Math.random() * COLOR_THEMES.length)];
+
+  // 外环
+  var outerCount = 90;
+  var outerSpeed = 6 + Math.random() * 2;
+  for(var i = 0; i < outerCount; i++) {
+    var angle = (i / outerCount) * Math.PI * 2;
+    var color = themeColor(theme, i/outerCount);
+    var s = outerSpeed * (0.96 + Math.random() * 0.08);
+    var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 0);
+    p.size = 2.5 + Math.random();
+    particles.push(p);
+  }
+  // 中环（不同主题）
+  var midCount = 60;
+  var midSpeed = 3.8 + Math.random();
+  for(var j = 0; j < midCount; j++) {
+    var angle2 = (j / midCount) * Math.PI * 2 + 0.05;
+    var color2 = themeColor(themeB, j/midCount);
+    var s2 = midSpeed * (0.93 + Math.random() * 0.14);
+    var p2 = newParticle(cx, cy, Math.cos(angle2)*s2, Math.sin(angle2)*s2, color2, 0);
+    p2.size = 2;
+    particles.push(p2);
+  }
+  // 内环
+  var innerCount = 40;
+  var innerSpeed = 2 + Math.random();
+  for(var jj = 0; jj < innerCount; jj++) {
+    var angle3 = (jj / innerCount) * Math.PI * 2;
+    var color3 = themeColor(themeC, 0.8);
+    var s3 = innerSpeed * (0.9 + Math.random() * 0.2);
+    var p3 = newParticle(cx, cy, Math.cos(angle3)*s3, Math.sin(angle3)*s3, color3, 0);
+    p3.size = 1.8;
+    particles.push(p3);
+  }
+  // 中心爆发闪光
+  for(var k = 0; k < 35; k++) {
+    var angle4 = Math.random() * Math.PI * 2;
+    var s4 = 0.3 + Math.random() * 2;
+    var p4 = newParticle(cx, cy, Math.cos(angle4)*s4, Math.sin(angle4)*s4, [255,255,210], 1);
+    p4.size = 3.5;
+    p4.decay = 0.03;
+    p4.gravity = 0;
+    particles.push(p4);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 柳树型：向下垂落的长尾 + 二次爆炸子烟花 ──
+function spawnWillowExplosion(cx, cy, theme) {
+  var particles = [];
+  var count = 100;
+  for(var i = 0; i < count; i++) {
+    var angle = (i / count) * Math.PI * 2;
+    var t = i / count;
+    var color = themeColor(theme, t);
+    var s = 3.5 + Math.random() * 3.5;
+    var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 0);
+    p.gravity = 0.13 + Math.random() * 0.12;
+    p.vx *= 0.55;
+    p.decay = 0.007 + Math.random() * 0.006;
+    p.size = 2 + Math.random()*1.5;
+    // 柳条末端产生金色细粒子
+    p.childSpawn = Math.random() < 0.35;
+    p.childTimer = 15 + Math.floor(Math.random()*20);
+    p.childColor = [255, 230, 80];
+    particles.push(p);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 星爆型：多臂 + 臂间填充粒子 ──
+function spawnStarburstExplosion(cx, cy, theme) {
+  var particles = [];
+  var arms = 8 + Math.floor(Math.random() * 5);
+  var perArm = 16;
+
+  for(var arm = 0; arm < arms; arm++) {
+    var baseAngle = (arm / arms) * Math.PI * 2;
+    var armColor = themeColor(theme, arm / arms);
+    for(var k = 0; k < perArm; k++) {
+      var t = k / perArm;
+      var angle = baseAngle + (Math.random() - 0.5) * 0.18;
+      var s = (2 + t * 5) * (0.8 + Math.random() * 0.4);
+      var color = [
+        Math.round(armColor[0] * t + 255 * (1-t)),
+        Math.round(armColor[1] * t + 255 * (1-t)),
+        Math.round(armColor[2] * t + 200 * (1-t))
+      ];
+      var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 0);
+      p.size = 1.5 + (1-t) * 2.5;
+      p.decay = 0.009 + t * 0.012;
+      particles.push(p);
+    }
+    // 臂间填充（小粒子）
+    var fillAngle = baseAngle + ((arm+0.5)/arms) * Math.PI * 2 - baseAngle;
+    for(var f = 0; f < 5; f++) {
+      var fa = baseAngle + (Math.random() * (Math.PI*2/arms));
+      var fs = 1 + Math.random() * 3;
+      var fc = themeColor(theme, Math.random());
+      var fp = newParticle(cx, cy, Math.cos(fa)*fs, Math.sin(fa)*fs, fc, 0);
+      fp.size = 1;
+      fp.decay = 0.015;
+      particles.push(fp);
+    }
+  }
+
+  // 中心亮闪
+  for(var c2 = 0; c2 < 20; c2++) {
+    var ca = Math.random() * Math.PI * 2;
+    var cs = 0.3 + Math.random() * 1.5;
+    var cp = newParticle(cx, cy, Math.cos(ca)*cs, Math.sin(ca)*cs, [255,255,220], 1);
+    cp.size = 3; cp.decay = 0.04; cp.gravity = 0;
+    particles.push(cp);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 珊瑚型：不规则放射+分叉 ──
+function spawnCoralExplosion(cx, cy, theme) {
+  var particles = [];
+  var count = 120;
+  var themeB = COLOR_THEMES[Math.floor(Math.random() * COLOR_THEMES.length)];
+  for(var i = 0; i < count; i++) {
+    var angle = Math.random() * Math.PI * 2;
+    var t = Math.random();
+    var color = Math.random() < 0.5 ? themeColor(theme, t) : themeColor(themeB, t);
+    var s = 1.5 + Math.random() * 5;
+    var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 0);
+    p.size = 1.5 + Math.random() * 2.5;
+    p.decay = 0.009 + Math.random() * 0.012;
+    p.wobble = Math.random() * 0.25 - 0.125;
+    particles.push(p);
+  }
+  // 外层稀疏亮闪
+  for(var j = 0; j < 40; j++) {
+    var angle2 = Math.random() * Math.PI * 2;
+    var s2 = 5.5 + Math.random() * 3.5;
+    var color2 = themeColor(theme, 0.05);
+    color2[0] = Math.min(255, color2[0]+50);
+    color2[1] = Math.min(255, color2[1]+50);
+    color2[2] = Math.min(255, color2[2]+50);
+    var p2 = newParticle(cx, cy, Math.cos(angle2)*s2, Math.sin(angle2)*s2, color2, 1);
+    p2.size = 1.5 + Math.random();
+    p2.decay = 0.015;
+    particles.push(p2);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 螺旋型（新形态）：多圈螺旋旋转扩散 ──
+function spawnSpiralingExplosion(cx, cy, theme) {
+  var particles = [];
+  var spiralCount = 4;
+  var perSpiral = 40;
+  var themeB = COLOR_THEMES[Math.floor(Math.random() * COLOR_THEMES.length)];
+
+  for(var sp = 0; sp < spiralCount; sp++) {
+    var spiralOffset = (sp / spiralCount) * Math.PI * 2;
+    for(var k = 0; k < perSpiral; k++) {
+      var t = k / perSpiral;
+      var angle = spiralOffset + t * Math.PI * 3; // 1.5圈
+      var s = 1 + t * 5;
+      var color = Math.random() < 0.6 ? themeColor(theme, t) : themeColor(themeB, t);
+      var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 0);
+      p.size = 2 + (1-t)*2;
+      p.decay = 0.008 + t * 0.01;
+      p.shimmer = Math.random() < 0.3;
+      p.shimmerPhase = Math.random() * Math.PI * 2;
+      // 螺旋附加旋转速度
+      p.rotSpeed = 0.04 * (sp % 2 === 0 ? 1 : -1);
+      particles.push(p);
+    }
+  }
+  // 中心核心
+  for(var c2 = 0; c2 < 30; c2++) {
+    var ca = Math.random() * Math.PI * 2;
+    var cs = 0.5 + Math.random() * 2;
+    var cc = themeColor(theme, 0.1);
+    cc[0] = Math.min(255, cc[0]+80);
+    cc[1] = Math.min(255, cc[1]+80);
+    cc[2] = Math.min(255, cc[2]+80);
+    var cp = newParticle(cx, cy, Math.cos(ca)*cs, Math.sin(ca)*cs, cc, 1);
+    cp.size = 2.5; cp.decay = 0.025;
+    particles.push(cp);
+  }
+  explosions.push({ particles: particles });
+}
+
+// ── 彩虹环（文字烟花衬托） ──
+function spawnRainbowRing(cx, cy) {
+  var particles = [];
+  var count = 80;
+  var speed = 7;
+  for(var i = 0; i < count; i++) {
+    var angle = (i / count) * Math.PI * 2;
+    var hue = (i / count) * 360;
+    var color = hslToRgb(hue, 100, 65);
+    var s = speed * (0.88 + Math.random() * 0.24);
+    var p = newParticle(cx, cy, Math.cos(angle)*s, Math.sin(angle)*s, color, 1);
+    p.size = 2.5 + Math.random();
+    p.decay = 0.011;
+    p.gravity = 0.03;
+    particles.push(p);
+  }
+  explosions.push({ particles: particles });
+}
+
+function hslToRgb(h, s, l) {
+  h /= 360; s /= 100; l /= 100;
+  var r, g, b;
+  if(s === 0) { r = g = b = l; }
+  else {
+    var q = l < 0.5 ? l*(1+s) : l+s-l*s;
+    var pp = 2*l - q;
+    r = hue2rgb(pp, q, h+1/3);
+    g = hue2rgb(pp, q, h);
+    b = hue2rgb(pp, q, h-1/3);
+  }
+  return [Math.round(r*255), Math.round(g*255), Math.round(b*255)];
+}
+function hue2rgb(p, q, t) {
+  if(t<0) t+=1; if(t>1) t-=1;
+  if(t<1/6) return p+(q-p)*6*t;
+  if(t<1/2) return q;
+  if(t<2/3) return p+(q-p)*(2/3-t)*6;
+  return p;
+}
+
+// ── 文字烟花 ──
+function spawnTextExplosion(cx, cy) {
+  var chars = ['生','日','快','乐'];
+  var dotSize = 7;
+  var charSpacing = 42;
+  var totalWidth = chars.length * (5*dotSize) + (chars.length-1)*charSpacing;
+  var startX = cx - totalWidth/2;
+  var startY = cy - 3.5*dotSize;
+
+  var particles = [];
+  var charColors = [
+    [255,80,100], [255,200,50], [80,230,120], [80,180,255]
+  ];
+
+  for(var ci = 0; ci < chars.length; ci++) {
+    var map = CHAR_MAPS[chars[ci]];
+    var baseColor = charColors[ci % charColors.length];
+    var charX = startX + ci*(5*dotSize + charSpacing);
+
+    for(var row = 0; row < map.length; row++) {
+      for(var col = 0; col < map[row].length; col++) {
+        if(map[row][col] === 1) {
+          var tx = charX + col*dotSize;
+          var ty = startY + row*dotSize;
+          var dx = tx - cx, dy = ty - cy;
+          var burstAngle = Math.atan2(dy, dx) + (Math.random()-0.5)*0.9;
+          var burstSpeed = 3 + Math.random()*4;
+          var p = {
+            x: cx, y: cy,
+            vx: Math.cos(burstAngle)*burstSpeed,
+            vy: Math.sin(burstAngle)*burstSpeed,
+            tx: tx, ty: ty,
+            color: [baseColor[0], baseColor[1], baseColor[2]],
+            alpha: 1,
+            size: 4.5,
+            life: 1,
+            decay: 0.004,
+            gravity: 0,
+            isText: true,
+            phase: 0,
+            phaseCount: 0
+          };
+          particles.push(p);
+        }
+      }
+    }
+  }
+  explosions.push({ particles: particles, isText: true });
+}
+
+// ── 通用粒子构造 ──
+function newParticle(x, y, vx, vy, color, type) {
+  return {
+    x: x, y: y,
+    vx: vx, vy: vy,
+    color: color,
+    alpha: 1,
+    size: type === 1 ? (1.5 + Math.random()*2) : (2 + Math.random()*2.5),
+    life: 1,
+    decay: type === 1 ? (0.018 + Math.random()*0.018) : (0.009 + Math.random()*0.012),
+    gravity: 0.06 + Math.random()*0.06,
+    type: type,
+    shimmer: false,
+    shimmerPhase: 0,
+    wobble: 0,
+    rotSpeed: 0,     // 粒子自身旋转速度（对vx/vy产生旋转）
+    childSpawn: false,
+    childTimer: 0,
+    childColor: null,
+    childDone: false
+  };
+}
+
+// ── 主循环 ──
+function fwLoop(timestamp) {
+  frameCount++;
+  // 半透明覆盖产生运动拖尾
+  fwCtx.fillStyle = 'rgba(5,5,15,0.15)';
+  fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+  drawFwStars();
+  updateFloatParticles();
+  updateRockets();
+  updateExplosions();
+
+  if(!lastRocketTime) lastRocketTime = timestamp;
+  if(timestamp - lastRocketTime > rocketInterval) {
+    lastRocketTime = timestamp;
+    rocketInterval = 2000 + Math.random()*1600;
+
+    totalLaunched++;
+    if(totalLaunched % 6 === 3 && !bdTextTriggered) {
+      bdTextTriggered = true;
+      launchRocket(true);
+      setTimeout(function(){ bdTextTriggered = false; }, 14000);
+    } else {
+      launchRocket(false);
+    }
+  }
+
+  requestAnimationFrame(fwLoop);
+}
+
+function drawFwStars() {
+  for(var i = 0; i < fwStars.length; i++) {
+    var s = fwStars[i];
+    s.a += s.da;
+    if(s.a > 0.9 || s.a < 0.1) s.da *= -1;
+    var c = s.color ? s.color : [255,255,255];
+    fwCtx.beginPath();
+    fwCtx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    fwCtx.fillStyle = 'rgba('+c[0]+','+c[1]+','+c[2]+','+s.a.toFixed(2)+')';
+    fwCtx.fill();
+  }
+}
+
+function updateFloatParticles() {
+  for(var i = floatParticles.length-1; i >= 0; i--) {
+    var fp = floatParticles[i];
+    fp.x += fp.vx;
+    fp.y += fp.vy;
+    if(fp.fadingIn) {
+      fp.a += 0.01;
+      if(fp.a >= fp.maxA) fp.fadingIn = false;
+    } else {
+      fp.a -= 0.004;
+    }
+    if(fp.a <= 0 || fp.y < -10) {
+      floatParticles.splice(i, 1);
+      spawnFloatParticle(false);
+      continue;
+    }
+    var c = fp.color;
+    fwCtx.beginPath();
+    fwCtx.arc(fp.x, fp.y, fp.r, 0, Math.PI*2);
+    fwCtx.fillStyle = 'rgba('+c[0]+','+c[1]+','+c[2]+','+fp.a.toFixed(3)+')';
+    fwCtx.fill();
+  }
+}
+
+function updateRockets() {
+  for(var i = rockets.length-1; i >= 0; i--) {
+    var r = rockets[i];
+    if(r.dead) { rockets.splice(i,1); continue; }
+
+    r.x += r.vx;
+    r.y += r.vy;
+    r.vy += 0.09;   // 重力
+    r.vx *= 0.99;   // 轻微空气阻力
+
+    // 彩色拖尾（更长）
+    r.trail.push({ x: r.x, y: r.y, vx: r.vx, vy: r.vy });
+    if(r.trail.length > 24) r.trail.shift();
+
+    for(var j = 0; j < r.trail.length; j++) {
+      var tt = r.trail[j];
+      var ratio = j / r.trail.length;
+      var ta = ratio * 0.75;
+      var tr = 0.5 + ratio * 1.8;
+      var tc = themeColor(r.theme, 1 - ratio);
+      fwCtx.beginPath();
+      fwCtx.arc(tt.x, tt.y, tr, 0, Math.PI*2);
+      fwCtx.fillStyle = 'rgba('+tc[0]+','+tc[1]+','+tc[2]+','+ta.toFixed(2)+')';
+      fwCtx.fill();
+    }
+
+    // 升空时每隔4帧生成侧向小火花
+    r.sparkTimer++;
+    if(r.sparkTimer % 3 === 0) {
+      var sparkAngle = Math.atan2(r.vy, r.vx) + Math.PI + (Math.random()-0.5) * 1.2;
+      var sparkSpeed = 0.5 + Math.random() * 1.5;
+      var sc = themeColor(r.theme, Math.random() * 0.3);
+      sc[0] = Math.min(255, sc[0]+80); sc[1] = Math.min(255, sc[1]+80); sc[2] = Math.min(255, sc[2]+80);
+      var sp = newParticle(r.x, r.y, Math.cos(sparkAngle)*sparkSpeed, Math.sin(sparkAngle)*sparkSpeed, sc, 1);
+      sp.size = 1; sp.decay = 0.06; sp.gravity = 0.08;
+      // 直接推入独立爆炸组
+      if(!r._sparkGroup) { r._sparkGroup = { particles: [] }; explosions.push(r._sparkGroup); }
+      r._sparkGroup.particles.push(sp);
+    }
+
+    // 头部彩色光晕（三层）
+    var headColor = themeColor(r.theme, 0.1);
+    // 外层光晕
+    var glow2 = fwCtx.createRadialGradient(r.x,r.y,0,r.x,r.y,14);
+    glow2.addColorStop(0,'rgba('+headColor[0]+','+headColor[1]+','+headColor[2]+',0.35)');
+    glow2.addColorStop(1,'transparent');
+    fwCtx.beginPath();
+    fwCtx.arc(r.x, r.y, 14, 0, Math.PI*2);
+    fwCtx.fillStyle = glow2;
+    fwCtx.fill();
+    // 内层白核
+    var glow1 = fwCtx.createRadialGradient(r.x,r.y,0,r.x,r.y,5);
+    glow1.addColorStop(0,'rgba(255,255,245,0.95)');
+    glow1.addColorStop(0.5,'rgba(255,220,150,0.5)');
+    glow1.addColorStop(1,'transparent');
+    fwCtx.beginPath();
+    fwCtx.arc(r.x, r.y, 5, 0, Math.PI*2);
+    fwCtx.fillStyle = glow1;
+    fwCtx.fill();
+
+    if(r.y <= r.targetY || r.vy >= 0) {
+      explodeFirework(r);
+      r.dead = true;
+    }
+  }
+}
+
+function updateExplosions() {
+  for(var ei = explosions.length-1; ei >= 0; ei--) {
+    var exp = explosions[ei];
+    var childrenToAdd = [];
+
+    for(var pi = exp.particles.length-1; pi >= 0; pi--) {
+      var p = exp.particles[pi];
+      if(p.life <= 0) { exp.particles.splice(pi,1); continue; }
+
+      if(p.isText) {
+        // 文字粒子三阶段
+        p.phaseCount++;
+        if(p.phase === 0) {
+          p.x += p.vx; p.y += p.vy;
+          p.vx *= 0.87; p.vy *= 0.87;
+          if(p.phaseCount >= 22) { p.phase = 1; p.phaseCount = 0; }
+        } else if(p.phase === 1) {
+          var dx = p.tx - p.x, dy2 = p.ty - p.y;
+          p.vx += dx * 0.065;
+          p.vy += dy2 * 0.065;
+          p.vx *= 0.80; p.vy *= 0.80;
+          p.x += p.vx; p.y += p.vy;
+          if(Math.sqrt(dx*dx+dy2*dy2) < 2 || p.phaseCount >= 45) {
+            p.x = p.tx; p.y = p.ty;
+            p.phase = 2; p.phaseCount = 0;
+          }
+        } else {
+          p.life -= p.decay;
+          p.alpha = Math.max(0, p.life);
+          p.alpha *= (0.75 + 0.25 * Math.sin(p.phaseCount * 0.12));
+        }
+        // 绘制文字粒子
+        var rc = p.color[0], gc = p.color[1], bc = p.color[2];
+        var drawA = Math.max(0, p.alpha);
+        // 多层光晕
+        var glow = fwCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*5);
+        glow.addColorStop(0,'rgba('+rc+','+gc+','+bc+','+(drawA*0.5).toFixed(2)+')');
+        glow.addColorStop(0.5,'rgba('+rc+','+gc+','+bc+','+(drawA*0.15).toFixed(2)+')');
+        glow.addColorStop(1,'transparent');
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size*5, 0, Math.PI*2);
+        fwCtx.fillStyle = glow;
+        fwCtx.fill();
+        // 核心
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        fwCtx.fillStyle = 'rgba(255,255,230,'+drawA.toFixed(2)+')';
+        fwCtx.fill();
+
+      } else {
+        // 普通粒子物理
+        // 旋转速度影响运动方向（螺旋效果）
+        if(p.rotSpeed !== 0) {
+          var speed = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
+          var ang = Math.atan2(p.vy, p.vx) + p.rotSpeed;
+          p.vx = Math.cos(ang) * speed;
+          p.vy = Math.sin(ang) * speed;
+        }
+
+        p.vx += p.wobble;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.974;
+        p.vy *= 0.998;
+        p.life -= p.decay;
+        p.alpha = Math.max(0, p.life);
+
+        // 子粒子生成（柳树/菊花末端火花）
+        if(p.childSpawn && !p.childDone) {
+          p.childTimer--;
+          if(p.childTimer <= 0) {
+            p.childDone = true;
+            var childColor = p.childColor || p.color;
+            for(var ci2 = 0; ci2 < 5; ci2++) {
+              var ca = Math.random() * Math.PI * 2;
+              var cs = 0.5 + Math.random() * 1.5;
+              var cp2 = newParticle(p.x, p.y,
+                p.vx * 0.3 + Math.cos(ca)*cs,
+                p.vy * 0.3 + Math.sin(ca)*cs,
+                childColor, 1);
+              cp2.size = 0.8 + Math.random();
+              cp2.decay = 0.04;
+              cp2.gravity = 0.05;
+              childrenToAdd.push(cp2);
+            }
+          }
+        }
+
+        var drawAlpha = p.alpha;
+        if(p.shimmer) {
+          p.shimmerPhase += 0.28;
+          drawAlpha *= (0.5 + 0.5 * Math.abs(Math.sin(p.shimmerPhase)));
+        }
+
+        // 颜色随生命周期变化
+        var lifeRatio = Math.min(1, p.alpha);
+        var rc2 = Math.round(p.color[0] * lifeRatio + 255*(1-lifeRatio));
+        var gc2 = Math.round(p.color[1] * lifeRatio + 220*(1-lifeRatio));
+        var bc2 = Math.round(p.color[2] * lifeRatio + 180*(1-lifeRatio));
+        var da = drawAlpha.toFixed(2);
+        var drawSize = p.size * (p.alpha * 0.6 + 0.4);
+
+        // 粒子主体
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, Math.max(0.3, drawSize), 0, Math.PI*2);
+        fwCtx.fillStyle = 'rgba('+rc2+','+gc2+','+bc2+','+da+')';
+        fwCtx.fill();
+
+        // 光晕（两层，alpha>0.25时绘制）
+        if(drawAlpha > 0.25) {
+          var glowSize = drawSize * 3.5;
+          var pg = fwCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,glowSize);
+          pg.addColorStop(0,'rgba('+p.color[0]+','+p.color[1]+','+p.color[2]+','+(drawAlpha*0.45).toFixed(2)+')');
+          pg.addColorStop(0.5,'rgba('+p.color[0]+','+p.color[1]+','+p.color[2]+','+(drawAlpha*0.12).toFixed(2)+')');
+          pg.addColorStop(1,'transparent');
+          fwCtx.beginPath();
+          fwCtx.arc(p.x, p.y, glowSize, 0, Math.PI*2);
+          fwCtx.fillStyle = pg;
+          fwCtx.fill();
+        }
+
+        // 亮闪粒子十字星芒
+        if(p.type === 1 && drawAlpha > 0.45) {
+          fwCtx.save();
+          fwCtx.globalAlpha = drawAlpha * 0.65;
+          fwCtx.strokeStyle = 'rgba('+rc2+','+gc2+','+bc2+',1)';
+          fwCtx.lineWidth = 0.7;
+          fwCtx.beginPath();
+          fwCtx.moveTo(p.x - drawSize*3.5, p.y);
+          fwCtx.lineTo(p.x + drawSize*3.5, p.y);
+          fwCtx.moveTo(p.x, p.y - drawSize*3.5);
+          fwCtx.lineTo(p.x, p.y + drawSize*3.5);
+          fwCtx.stroke();
+          // 斜向45度也画细芒
+          fwCtx.globalAlpha = drawAlpha * 0.35;
+          fwCtx.beginPath();
+          fwCtx.moveTo(p.x - drawSize*2, p.y - drawSize*2);
+          fwCtx.lineTo(p.x + drawSize*2, p.y + drawSize*2);
+          fwCtx.moveTo(p.x + drawSize*2, p.y - drawSize*2);
+          fwCtx.lineTo(p.x - drawSize*2, p.y + drawSize*2);
+          fwCtx.stroke();
+          fwCtx.restore();
+        }
+      }
+    }
+
+    // 添加子粒子
+    for(var ci3 = 0; ci3 < childrenToAdd.length; ci3++) {
+      exp.particles.push(childrenToAdd[ci3]);
+    }
+
+    if(exp.particles.length === 0) {
+      explosions.splice(ei, 1);
+    }
+  }
+}
+
+// ====== 雅思摇分游戏 ======
+var ieltsScores = { speaking:null, listening:null, reading:null, writing:null };
+var rollingTimers = {};
+
+function rollScore(btn, type) {
+  if(btn.classList.contains('rolling') || btn.classList.contains('rolled')) return;
+  btn.classList.add('rolling');
+
+  var options = [8, 8.5, 9];
+  var rollInterval = 130;
+  var rollDuration = 2000;
+
+  rollingTimers[type] = setInterval(function(){
+    var tmp = options[Math.floor(Math.random()*options.length)];
+    document.getElementById('roll-'+type).textContent = tmp;
+  }, rollInterval);
+
+  setTimeout(function(){
+    clearInterval(rollingTimers[type]);
+    var final = options[Math.floor(Math.random()*options.length)];
+    ieltsScores[type] = final;
+
+    btn.classList.remove('rolling');
+    btn.classList.add('rolled');
+
+    var scoreEl = document.getElementById('score-'+type);
+    scoreEl.textContent = final;
+    scoreEl.classList.add('revealed');
+
+    updateTotal();
+  }, rollDuration);
+}
+
+function updateTotal(){
+  var total=0, count=0;
+  ['speaking','listening','reading','writing'].forEach(function(k){
+    if(ieltsScores[k]!==null){ total+=ieltsScores[k]; count++; }
+  });
+  if(count>0){
+    document.getElementById('total-score').textContent = (total/count).toFixed(1);
+  }
+}
+</script>
+</body>
+</html>
